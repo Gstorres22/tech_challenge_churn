@@ -6,15 +6,15 @@ Execução local:
 
 from __future__ import annotations
 
-import os
-
 from fastapi import FastAPI, HTTPException
 
 from churn import __version__
 from churn.api.schemas import CustomerFeatures, HealthResponse, PredictionResponse
+from churn.config import load_threshold
 from churn.predict import load_model, predict_proba
 
-THRESHOLD = float(os.getenv("CHURN_THRESHOLD", "0.5"))
+# Limiar calibrado na Etapa 2 (models/metrics.json); CHURN_THRESHOLD sobrescreve.
+THRESHOLD = load_threshold()
 
 app = FastAPI(
     title="Churn Prediction API",

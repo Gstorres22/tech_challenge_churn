@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
@@ -66,3 +67,33 @@ BUSINESS_ACTION_COST: float = 30.0
 MIN_ROC_AUC: float = 0.80
 MIN_F1: float = 0.55
 MIN_RECALL: float = 0.60
+
+# ------------------------------------------------------------------ limiar de decisão (API)
+DEFAULT_THRESHOLD: float = 0.5
+
+
+def load_threshold(metrics_path: Path | str | None = None) -> float:
+    """Retorna o limiar de decisão usado pela API.
+
+    Ordem de prioridade:
+    1. Variável de ambiente ``CHURN_THRESHOLD`` (sobrescrita manual).
+    2. Campo ``threshold`` do ``metrics.json`` salvo ao lado do modelo, ou seja, o
+       limiar calibrado no OOF de treino durante a Etapa 2.
+    3. ``DEFAULT_THRESHOLD`` (0.5), se o arquivo não existir ou não tiver o campo.
+
+    O ``metrics.json`` é procurado na mesma pasta de ``MODEL_PATH``, o que funciona
+    tanto localmente quanto no container (onde ``MODEL_PATH`` aponta para /app/models).
+    """
+    env_value = os.getenv("CHURN_THRESHOLD")
+    if env_value not in (None, ""):
+        threshold = float(env_value)
+    else:
+        path = Path(metrics_path) if metrics_path else MODEL_PATH.parent / "metrics.json"
+        try:
+            threshold = float(json.loads(path.read_text(encoding="utf-8"))["threshold"])
+        except (FileNotFoundError, KeyError, TypeError, ValueError):
+            threshold = DEFAULT_THRESHOLD
+
+    if not 0.0 < threshold < 1.0:
+        raise ValueError(f"Limiar de decisão inválido: {threshold}. Use um valor entre 0 e 1.")
+    return threshold
