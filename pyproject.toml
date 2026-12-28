@@ -12,7 +12,9 @@ authors = [{ name = "Gabriel Torres" }]
 dependencies = [
     "numpy>=1.26",
     "pandas>=2.2",
-    "scikit-learn>=1.5",
+    # Mesma versão usada para serializar models/churn_model.joblib (1.9.1).
+    # A 1.10 não consegue carregar as árvores do RandomForest salvo.
+    "scikit-learn>=1.9.1,<1.10",
     "joblib>=1.4",
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
