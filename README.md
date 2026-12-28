@@ -63,6 +63,7 @@ tech_challenge_churn/
 │   ├── test_model_quality_gate.py
 │   ├── test_model_regression.py
 │   ├── test_preprocessing.py
+│   ├── test_threshold.py
 │   └── test_versioning.py
 ├── Dockerfile                 # Imagem da API
 ├── pyproject.toml             # Dependências e configuração de ferramentas
@@ -210,6 +211,7 @@ push/merge em main (PROD)
    - [tests/test_ml_training.py](tests/test_ml_training.py): divisão estratificada determinística (`SEED = 42`), teste explícito anti-*data leakage* no pré-processamento, categorias inéditas, validação cruzada das 3 famílias (`logistic_regression`, `random_forest`, `mlp`) e treino ponta a ponta.
    - [tests/test_model_regression.py](tests/test_model_regression.py): regressão do artefato serializado (`< 5 MB`), reprodução do split de holdout no dataset real, pisos técnicos/financeiros, equivalência com [models/metrics.json](models/metrics.json), determinismo de inferência e sanidade direcional.
    - [tests/test_api.py](tests/test_api.py): endpoints `/health` (200), validação Pydantic em `/predict` (422), indisponibilidade do modelo (503) e inferência com probabilidade válida (200).
+   - [tests/test_threshold.py](tests/test_threshold.py): limiar de decisão da API lido de `models/metrics.json` (0.23 do campeão), sobrescrita por `CHURN_THRESHOLD`, fallback para `0.50` sem o arquivo e rejeição de valores fora de (0, 1).
    - [tests/test_evaluate_and_pipeline.py](tests/test_evaluate_and_pipeline.py): métricas técnicas (`roc_auc`, `pr_auc`, `f1`, `precision`, `recall`, `accuracy`), limiar customizado, famílias de modelos exigidas com `SEED = 42` e construção do `Pipeline`.
    - [tests/test_versioning.py](tests/test_versioning.py): regras de incremento sequencial, ordenação numérica (`v0.1.9` < `v0.1.10`), filtro de tags inválidas, congelamento de branch `release/vX.Y.Z` (máx. 1 ativa), detecção de *back-merge* via `merge-base` e CLI.
    - [tests/test_model_quality_gate.py](tests/test_model_quality_gate.py): comportamento de *skip* opcional, bloqueio quando obrigatório e validação dos pisos de `roc_auc`, `f1`, `recall`, `net_retained_revenue > 0` e flag `--min-recall`.
